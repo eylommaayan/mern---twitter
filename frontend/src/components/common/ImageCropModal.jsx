@@ -19,10 +19,10 @@ const ImageCropModal = ({ image, aspect, onCropComplete, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="relative w-[90%] max-w-lg bg-gray-900 rounded-xl p-4 flex flex-col items-center">
+      <div className="relative w-[90%] max-w-lg bg-base-200 rounded-xl p-4 flex flex-col items-center">
         <h3 className="text-white font-bold mb-3 text-lg">חתוך והתאם את התמונה</h3>
 
-        <div className="relative w-full h-72 bg-black rounded-lg overflow-hidden">
+        <div dir="ltr" className="relative w-full h-72 bg-black rounded-lg overflow-hidden">
           <Cropper
             image={image}
             crop={crop}

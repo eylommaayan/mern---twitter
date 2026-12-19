@@ -3,6 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 
 // models
 import Notification from "../models/notification.model.js";
+import Post from "../models/post.model.js";
 import User from "../models/user.model.js";
 
 export const getUserProfile = async (req, res) => {
@@ -10,12 +11,14 @@ export const getUserProfile = async (req, res) => {
 
 	try {
 		const user = await User.findOne({ username }).select("-password");
-		if (!user) return res.status(404).json({ message: "User not found" });
+		if (!user) return res.status(404).json({ message: "משתמש לא נמצא" });
 
-		res.status(200).json(user);
+		const postsCount = await Post.countDocuments({ user: user._id });
+
+		res.status(200).json({ ...user.toObject(), postsCount });
 	} catch (error) {
 		console.log("Error in getUserProfile: ", error.message);
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -84,7 +87,7 @@ export const getSuggestedUsers = async (req, res) => {
 		res.status(200).json(suggestedUsers);
 	} catch (error) {
 		console.log("Error in getSuggestedUsers: ", error.message);
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -96,17 +99,17 @@ export const updateUser = async (req, res) => {
 
 	try {
 		let user = await User.findById(userId);
-		if (!user) return res.status(404).json({ message: "User not found" });
+		if (!user) return res.status(404).json({ message: "משתמש לא נמצא" });
 
 		if ((!newPassword && currentPassword) || (!currentPassword && newPassword)) {
-			return res.status(400).json({ error: "Please provide both current password and new password" });
+			return res.status(400).json({ error: "יש להזין גם סיסמה נוכחית וגם סיסמה חדשה" });
 		}
 
 		if (currentPassword && newPassword) {
 			const isMatch = await bcrypt.compare(currentPassword, user.password);
-			if (!isMatch) return res.status(400).json({ error: "Current password is incorrect" });
+			if (!isMatch) return res.status(400).json({ error: "הסיסמה הנוכחית שגויה" });
 			if (newPassword.length < 6) {
-				return res.status(400).json({ error: "Password must be at least 6 characters long" });
+				return res.status(400).json({ error: "הסיסמה חייבת להכיל לפחות 6 תווים" });
 			}
 
 			const salt = await bcrypt.genSalt(10);
@@ -148,7 +151,7 @@ export const updateUser = async (req, res) => {
 		return res.status(200).json(user);
 	} catch (error) {
 		console.log("Error in updateUser: ", error.message);
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 

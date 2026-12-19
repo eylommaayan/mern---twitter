@@ -1,123 +1,93 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import useUpdateUserProfile from "../../hooks/useUpdateUserProfile";
 
+const toFormData = (user) => ({
+	fullName: user?.fullName || "",
+	username: user?.username || "",
+	email: user?.email || "",
+	bio: user?.bio || "",
+	link: user?.link || "",
+	newPassword: "",
+	currentPassword: "",
+});
+
+const Field = ({ label, as: Tag = "input", className = "", ...props }) => (
+	<label className={`flex flex-col gap-1 ${className}`}>
+		<span className='text-sm text-gray-300'>{label}</span>
+		<Tag
+			className={`w-full rounded border border-gray-500 bg-base-100 px-3 py-2 focus:outline-none focus:border-accent ${
+				Tag === "textarea" ? "min-h-20" : "h-11"
+			}`}
+			{...props}
+		/>
+	</label>
+);
+
 const EditProfileModal = ({ authUser }) => {
-	const [formData, setFormData] = useState({
-		fullName: "",
-		username: "",
-		email: "",
-		bio: "",
-		link: "",
-		newPassword: "",
-		currentPassword: "",
-	});
+	const dialogRef = useRef(null);
+	const [formData, setFormData] = useState(() => toFormData(authUser));
 
 	const { updateProfile, isUpdatingProfile } = useUpdateUserProfile();
 
-	const handleInputChange = (e) => {
-		setFormData({ ...formData, [e.target.name]: e.target.value });
+	const handleOpen = () => {
+		setFormData(toFormData(authUser));
+		dialogRef.current.showModal();
 	};
 
-	useEffect(() => {
-		if (authUser) {
-			setFormData({
-				fullName: authUser.fullName,
-				username: authUser.username,
-				email: authUser.email,
-				bio: authUser.bio,
-				link: authUser.link,
-				newPassword: "",
-				currentPassword: "",
-			});
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		try {
+			await updateProfile(formData);
+			dialogRef.current?.close();
+		} catch {
+			// the hook already shows the error; keep the form open so nothing is lost
 		}
-	}, [authUser]);
+	};
+
+	const field = (name) => ({
+		name,
+		value: formData[name],
+		onChange: (e) => setFormData({ ...formData, [name]: e.target.value }),
+	});
 
 	return (
 		<>
-			<button
-				className='btn btn-outline rounded-full btn-sm'
-				onClick={() => document.getElementById("edit_profile_modal").showModal()}
-			>
-				Edit profile
+			<button type='button' className='btn btn-outline rounded-full btn-sm' onClick={handleOpen}>
+				עריכת פרופיל
 			</button>
-			<dialog id='edit_profile_modal' className='modal'>
-				<div className='modal-box border rounded-md border-gray-700 shadow-md'>
-					<h3 className='font-bold text-lg my-3'>Update Profile</h3>
-					<form
-						className='flex flex-col gap-4'
-						onSubmit={(e) => {
-							e.preventDefault();
-							updateProfile(formData);
-						}}
-					>
-						<div className='flex flex-wrap gap-2'>
-							<input
-								type='text'
-								placeholder='Full Name'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.fullName}
-								name='fullName'
-								onChange={handleInputChange}
-							/>
-							<input
-								type='text'
-								placeholder='Username'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.username}
-								name='username'
-								onChange={handleInputChange}
-							/>
-						</div>
-						<div className='flex flex-wrap gap-2'>
-							<input
-								type='email'
-								placeholder='Email'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.email}
-								name='email'
-								onChange={handleInputChange}
-							/>
-							<textarea
-								placeholder='Bio'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.bio}
-								name='bio'
-								onChange={handleInputChange}
-							/>
-						</div>
-						<div className='flex flex-wrap gap-2'>
-							<input
-								type='password'
-								placeholder='Current Password'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.currentPassword}
-								name='currentPassword'
-								onChange={handleInputChange}
-							/>
-							<input
-								type='password'
-								placeholder='New Password'
-								className='flex-1 input border border-gray-700 rounded p-2 input-md'
-								value={formData.newPassword}
-								name='newPassword'
-								onChange={handleInputChange}
-							/>
-						</div>
-						<input
-							type='text'
-							placeholder='Link'
-							className='flex-1 input border border-gray-700 rounded p-2 input-md'
-							value={formData.link}
-							name='link'
-							onChange={handleInputChange}
+			<dialog ref={dialogRef} className='modal' aria-label='עריכת פרופיל'>
+				<div className='modal-box bg-base-200 border rounded-xl border-base-300 shadow-md'>
+					<h3 className='font-bold text-lg mb-4'>עריכת פרופיל</h3>
+					<form className='grid sm:grid-cols-2 gap-4' onSubmit={handleSubmit}>
+						<Field label='שם מלא' type='text' {...field("fullName")} />
+						<Field label='שם משתמש' type='text' dir='ltr' {...field("username")} />
+						<Field label='אימייל' type='email' dir='ltr' {...field("email")} />
+						<Field label='קישור' type='text' dir='ltr' {...field("link")} />
+						<Field label='קצת עליי' as='textarea' className='sm:col-span-2' {...field("bio")} />
+						<Field
+							label='סיסמה נוכחית'
+							type='password'
+							dir='ltr'
+							autoComplete='current-password'
+							{...field("currentPassword")}
 						/>
-						<button className='btn btn-primary rounded-full btn-sm text-white'>
-							{isUpdatingProfile ? "Updating..." : "Update"}
+						<Field
+							label='סיסמה חדשה'
+							type='password'
+							dir='ltr'
+							autoComplete='new-password'
+							{...field("newPassword")}
+						/>
+						<button
+							className='btn btn-primary rounded-full btn-sm text-white sm:col-span-2'
+							disabled={isUpdatingProfile}
+						>
+							{isUpdatingProfile ? "מעדכן..." : "עדכון"}
 						</button>
 					</form>
 				</div>
 				<form method='dialog' className='modal-backdrop'>
-					<button className='outline-none'>close</button>
+					<button className='outline-none'>סגירה</button>
 				</form>
 			</dialog>
 		</>

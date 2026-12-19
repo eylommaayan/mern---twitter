@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 export const signup = async (req, res) => {
   try {
     if (!req.body || Object.keys(req.body).length === 0) {
-      return res.status(400).json({ error: "חסר body בבקשה (JSON) עם fullName, username, email, password" });
+      return res.status(400).json({ error: "יש למלא שם מלא, שם משתמש, אימייל וסיסמה" });
     }
 
     const { fullName, username, email, password } = req.body;
@@ -67,7 +67,7 @@ export const signup = async (req, res) => {
 export const login = async (req, res) => {
   try {
        if (!req.body || !req.body.username || !req.body.password) {
-      return res.status(400).json({ error: "יש לספק username ו-password ב-JSON body" });
+      return res.status(400).json({ error: "יש להזין שם משתמש וסיסמה" });
     }
     const { username, password } = req.body;
     const user = await User.findOne({ username });
@@ -122,7 +122,7 @@ export const getFollowingPosts = async (req, res) => {
     try {
         const userId = req.user._id;
         const user = await User.findById(userId);
-        if (!user) return res.status(404).json({ error: "User not found" });
+        if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
 
         const following = user.following;
 
@@ -140,6 +140,6 @@ export const getFollowingPosts = async (req, res) => {
         res.status(200).json(feedPosts);
     } catch (error) {
         console.log("Error in getFollowingPosts controller: ", error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ error: "שגיאת שרת פנימית" });
     }
 };

@@ -5,26 +5,17 @@ import useFollow from "../../hooks/useFollow";
 
 import RightPanelSkeleton from "../skeletons/RightPanelSkeleton";
 import LoadingSpinner from "./LoadingSpinner";
-
-// רשימת האוואטרים מתיקיית public/avatars
-const AVATARS = [
-	"/avatars/boy1.png",
-	"/avatars/girl1.png",
-	"/avatars/boy2.png",
-	"/avatars/girl2.png",
-	"/avatars/boy3.png",
-	"/avatars/girl3.png",
-];
+import { getAvatar } from "../../utils/avatar";
+import { apiFetch } from "../../utils/api";
 
 const RightPanel = () => {
 	const { data: suggestedUsers, isLoading } = useQuery({
 		queryKey: ["suggestedUsers"],
 		queryFn: async () => {
 			try {
-				const res = await fetch("/api/users/suggested");
-				const data = await res.json();
+				const { res, data } = await apiFetch("/api/users/suggested");
 				if (!res.ok) {
-					throw new Error(data.error || "Something went wrong!");
+					throw new Error(data.error || "משהו השתבש, נסו שוב");
 				}
 				return data;
 			} catch (error) {
@@ -33,14 +24,16 @@ const RightPanel = () => {
 		},
 	});
 
-	const { follow, isPending } = useFollow();
+	const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+	const { follow, isPending, pendingUserId } = useFollow();
+	const isFollowing = (user) => Boolean(authUser?.following?.includes(user._id));
 
 	if (suggestedUsers?.length === 0) return <div className='md:w-64 w-0'></div>;
 
 	return (
 		<div className='hidden lg:block my-4 mx-2'>
-			<div className='bg-[#16181C] p-4 rounded-md sticky top-2'>
-				<p className='font-bold'>Who to follow</p>
+			<div className='bg-base-200 p-4 rounded-xl sticky top-2'>
+				<p className='font-bold'>אחרי מי לעקוב</p>
 				<div className='flex flex-col gap-4'>
 					{/* item */}
 					{isLoading && (
@@ -52,7 +45,7 @@ const RightPanel = () => {
 						</>
 					)}
 					{!isLoading &&
-						suggestedUsers?.map((user, idx) => (
+						suggestedUsers?.map((user) => (
 							<Link
 								to={`/profile/${user.username}`}
 								className='flex items-center justify-between gap-4'
@@ -61,32 +54,37 @@ const RightPanel = () => {
 								<div className='flex gap-2 items-center'>
 									<div className='avatar'>
 										<div className='w-8 rounded-full'>
-											{/* שימוש באוואטר מתוך התיקייה כברירת מחדל */}
-											<img
-												src={
-													user.profileImg ||
-													AVATARS[idx % AVATARS.length]
-												}
-												alt={user.fullName}
-											/>
+											<img src={getAvatar(user)} alt='' />
 										</div>
 									</div>
 									<div className='flex flex-col'>
 										<span className='font-semibold tracking-tight truncate w-28'>
 											{user.fullName}
 										</span>
-										<span className='text-sm text-slate-500'>@{user.username}</span>
+										<span className='text-sm text-gray-400'><bdi>@{user.username}</bdi></span>
 									</div>
 								</div>
 								<div>
 									<button
-										className='btn bg-white text-black hover:bg-white hover:opacity-90 rounded-full btn-sm'
+										type='button'
+										aria-pressed={isFollowing(user)}
+										className={`btn rounded-full btn-sm min-w-20 ${
+											isFollowing(user)
+												? "btn-outline"
+												: "bg-white text-black hover:bg-white hover:opacity-90"
+										}`}
 										onClick={(e) => {
 											e.preventDefault();
-											follow(user._id);
+											if (!isPending) follow(user._id);
 										}}
 									>
-										{isPending ? <LoadingSpinner size='sm' /> : "Follow"}
+										{pendingUserId === user._id ? (
+											<LoadingSpinner size='sm' />
+										) : isFollowing(user) ? (
+											"עוקב"
+										) : (
+											"מעקב"
+										)}
 									</button>
 								</div>
 							</Link>

@@ -10,10 +10,10 @@ export const createPost = async (req, res) => {
 		const userId = req.user._id.toString();
 
 		const user = await User.findById(userId);
-		if (!user) return res.status(404).json({ message: "User not found" });
+		if (!user) return res.status(404).json({ message: "משתמש לא נמצא" });
 
 		if (!text && !img) {
-			return res.status(400).json({ error: "Post must have text or image" });
+			return res.status(400).json({ error: "הפוסט חייב להכיל טקסט או תמונה" });
 		}
 
 		if (img) {
@@ -30,7 +30,7 @@ export const createPost = async (req, res) => {
 		await newPost.save();
 		res.status(201).json(newPost);
 	} catch (error) {
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 		console.log("Error in createPost controller: ", error);
 	}
 };
@@ -39,11 +39,11 @@ export const deletePost = async (req, res) => {
 	try {
 		const post = await Post.findById(req.params.id);
 		if (!post) {
-			return res.status(404).json({ error: "Post not found" });
+			return res.status(404).json({ error: "הפוסט לא נמצא" });
 		}
 
 		if (post.user.toString() !== req.user._id.toString()) {
-			return res.status(401).json({ error: "You are not authorized to delete this post" });
+			return res.status(401).json({ error: "אין לך הרשאה למחוק את הפוסט הזה" });
 		}
 
 		if (post.img) {
@@ -53,10 +53,10 @@ export const deletePost = async (req, res) => {
 
 		await Post.findByIdAndDelete(req.params.id);
 
-		res.status(200).json({ message: "Post deleted successfully" });
+		res.status(200).json({ message: "הפוסט נמחק בהצלחה" });
 	} catch (error) {
 		console.log("Error in deletePost controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -67,7 +67,7 @@ export const commentOnPost = async (req, res) => {
         const postId = req.params.id || req.params.postId; 
 
         if (!text) {
-            return res.status(400).json({ error: "Text field is required" });
+            return res.status(400).json({ error: "יש להזין טקסט" });
         }
 		const userId = req.user._id;
 
@@ -75,7 +75,7 @@ export const commentOnPost = async (req, res) => {
 		const post = await Post.findById(postId);
 
 		if (!post) {
-			return res.status(404).json({ error: "Post not found" });
+			return res.status(404).json({ error: "הפוסט לא נמצא" });
 		}
 
 		const comment = { user: userId, text };
@@ -86,7 +86,7 @@ export const commentOnPost = async (req, res) => {
 		res.status(200).json(post);
 	} catch (error) {
 		console.log("Error in commentOnPost controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -99,7 +99,7 @@ export const likeUnlikePost = async (req, res) => {
         const post = await Post.findById(postId);
 
         if (!post) {
-            return res.status(404).json({ error: "Post not found" });
+            return res.status(404).json({ error: "הפוסט לא נמצא" });
         }
 		const userLikedPost = post.likes.includes(userId);
 
@@ -128,7 +128,7 @@ export const likeUnlikePost = async (req, res) => {
 		}
 	} catch (error) {
 		console.log("Error in likeUnlikePost controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -152,7 +152,7 @@ export const getAllPosts = async (req, res) => {
 		res.status(200).json(posts);
 	} catch (error) {
 		console.log("Error in getAllPosts controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -161,7 +161,7 @@ export const getLikedPosts = async (req, res) => {
 
 	try {
 		const user = await User.findById(userId);
-		if (!user) return res.status(404).json({ error: "User not found" });
+		if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
 
 		const likedPosts = await Post.find({ _id: { $in: user.likedPosts } })
 			.populate({
@@ -176,7 +176,7 @@ export const getLikedPosts = async (req, res) => {
 		res.status(200).json(likedPosts);
 	} catch (error) {
 		console.log("Error in getLikedPosts controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -184,7 +184,7 @@ export const getFollowingPosts = async (req, res) => {
 	try {
 		const userId = req.user._id;
 		const user = await User.findById(userId);
-		if (!user) return res.status(404).json({ error: "User not found" });
+		if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
 
 		const following = user.following;
 
@@ -202,7 +202,7 @@ export const getFollowingPosts = async (req, res) => {
 		res.status(200).json(feedPosts);
 	} catch (error) {
 		console.log("Error in getFollowingPosts controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -211,7 +211,7 @@ export const getUserPosts = async (req, res) => {
 		const { username } = req.params;
 
 		const user = await User.findOne({ username });
-		if (!user) return res.status(404).json({ error: "User not found" });
+		if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
 
 		const posts = await Post.find({ user: user._id })
 			.sort({ createdAt: -1 })
@@ -227,7 +227,7 @@ export const getUserPosts = async (req, res) => {
 		res.status(200).json(posts);
 	} catch (error) {
 		console.log("Error in getUserPosts controller: ", error);
-		res.status(500).json({ error: "Internal server error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 

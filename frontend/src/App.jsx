@@ -8,10 +8,13 @@ import ProfilePage from "./pages/profile/ProfilePage";
 
 import Sidebar from "./components/common/Sidebar";
 import RightPanel from "./components/common/RightPanel";
+import { MobileHeader, MobileNav } from "./components/common/MobileNav";
+import Footer from "./components/common/Footer";
 
 import { Toaster } from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
 import LoadingSpinner from "./components/common/LoadingSpinner";
+import { apiFetch } from "./utils/api";
 
 function App() {
 	const { data: authUser, isLoading } = useQuery({
@@ -19,16 +22,15 @@ function App() {
 		queryKey: ["authUser"],
 		queryFn: async () => {
 			try {
-				const res = await fetch("/api/auth/me");
-				const data = await res.json();
+				const { res, data } = await apiFetch("/api/auth/me");
 				if (data.error) return null;
 				if (!res.ok) {
-					throw new Error(data.error || "Something went wrong");
+					throw new Error(data.error || "משהו השתבש, נסו שוב");
 				}
 				console.log("authUser is here:", data);
 				return data;
 			} catch (error) {
-				throw new Error(error);
+				throw new Error(error.message);
 			}
 		},
 		retry: false,
@@ -43,17 +45,22 @@ function App() {
 	}
 
 	return (
-		<div className='flex max-w-6xl mx-auto'>
-			{/* Common component, bc it's not wrapped with Routes */}
-			{authUser && <Sidebar />}
-			<Routes>
-				<Route path='/' element={authUser ? <HomePage /> : <Navigate to='/login' />} />
-				<Route path='/login' element={!authUser ? <LoginPage /> : <Navigate to='/' />} />
-				<Route path='/signup' element={!authUser ? <SignUpPage /> : <Navigate to='/' />} />
-				<Route path='/notifications' element={authUser ? <NotificationPage /> : <Navigate to='/login' />} />
-				<Route path='/profile/:username' element={authUser ? <ProfilePage /> : <Navigate to='/login' />} />
-			</Routes>
-			{authUser && <RightPanel />}
+		<div className={`min-h-screen flex flex-col ${authUser ? "pb-14 md:pb-0" : ""}`}>
+			{authUser && <MobileHeader />}
+			<div className='flex flex-1 w-full max-w-6xl mx-auto'>
+				{/* Common component, bc it's not wrapped with Routes */}
+				{authUser && <Sidebar />}
+				<Routes>
+					<Route path='/' element={authUser ? <HomePage /> : <Navigate to='/login' />} />
+					<Route path='/login' element={!authUser ? <LoginPage /> : <Navigate to='/' />} />
+					<Route path='/signup' element={!authUser ? <SignUpPage /> : <Navigate to='/' />} />
+					<Route path='/notifications' element={authUser ? <NotificationPage /> : <Navigate to='/login' />} />
+					<Route path='/profile/:username' element={authUser ? <ProfilePage /> : <Navigate to='/login' />} />
+				</Routes>
+				{authUser && <RightPanel />}
+			</div>
+			<Footer />
+			{authUser && <MobileNav />}
 			<Toaster />
 		</div>
 	);

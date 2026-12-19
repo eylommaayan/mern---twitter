@@ -8,35 +8,35 @@ export const formatPostDate = (createdAt) => {
 	const timeDifferenceInDays = Math.floor(timeDifferenceInHours / 24);
 
 	if (timeDifferenceInDays > 1) {
-		return createdAtDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+		return createdAtDate.toLocaleDateString("he-IL", { month: "short", day: "numeric" });
 	} else if (timeDifferenceInDays === 1) {
-		return "1d";
+		return "אתמול";
 	} else if (timeDifferenceInHours >= 1) {
-		return `${timeDifferenceInHours}h`;
+		return `לפני ${timeDifferenceInHours} שע׳`;
 	} else if (timeDifferenceInMinutes >= 1) {
-		return `${timeDifferenceInMinutes}m`;
+		return `לפני ${timeDifferenceInMinutes} דק׳`;
 	} else {
-		return "Just now";
+		return "עכשיו";
 	}
 };
 
 export const formatMemberSinceDate = (createdAt) => {
 	const date = new Date(createdAt);
 	const months = [
-		"January",
-		"February",
-		"March",
-		"April",
-		"May",
-		"June",
-		"July",
-		"August",
-		"September",
-		"October",
-		"November",
-		"December",
+		"ינואר",
+		"פברואר",
+		"מרץ",
+		"אפריל",
+		"מאי",
+		"יוני",
+		"יולי",
+		"אוגוסט",
+		"ספטמבר",
+		"אוקטובר",
+		"נובמבר",
+		"דצמבר",
 	];
 	const month = months[date.getMonth()];
 	const year = date.getFullYear();
-	return `Joined ${month} ${year}`;
+	return `הצטרפות: ${month} ${year}`;
 };

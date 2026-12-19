@@ -2,6 +2,7 @@ import Post from "./Post";
 import PostSkeleton from "../skeletons/PostSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { apiFetch } from "../../utils/api";
 
 const Posts = ({ feedType, username, userId }) => {
 	const getPostEndpoint = () => {
@@ -30,16 +31,15 @@ const Posts = ({ feedType, username, userId }) => {
 		queryKey: ["posts"],
 		queryFn: async () => {
 			try {
-				const res = await fetch(POST_ENDPOINT);
-				const data = await res.json();
+				const { res, data } = await apiFetch(POST_ENDPOINT);
 
 				if (!res.ok) {
-					throw new Error(data.error || "Something went wrong");
+					throw new Error(data.error || "משהו השתבש, נסו שוב");
 				}
 
 				return data;
 			} catch (error) {
-				throw new Error(error);
+				throw new Error(error.message);
 			}
 		},
 	});
@@ -58,7 +58,7 @@ const Posts = ({ feedType, username, userId }) => {
 				</div>
 			)}
 			{!isLoading && !isRefetching && posts?.length === 0 && (
-				<p className='text-center my-4'>No posts in this tab. Switch 👻</p>
+				<p className='text-center my-4'>אין פוסטים בלשונית הזו. נסו לשונית אחרת 👻</p>
 			)}
 			{!isLoading && !isRefetching && posts && (
 				<div>

@@ -14,7 +14,7 @@ export const getNotifications = async (req, res) => {
 		res.status(200).json(notifications);
 	} catch (error) {
 		console.log("Error in getNotifications function", error.message);
-		res.status(500).json({ error: "Internal Server Error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -24,10 +24,10 @@ export const deleteNotifications = async (req, res) => {
 
 		const result = await Notification.deleteMany({ to: userId });
 
-		res.status(200).json({ message: "Notifications deleted successfully", deletedCount: result.deletedCount });
+		res.status(200).json({ message: "ההתראות נמחקו בהצלחה", deletedCount: result.deletedCount });
 	} catch (error) {
 		console.log("Error in deleteNotifications function", error.message);
-		res.status(500).json({ error: "Internal Server Error" });
+		res.status(500).json({ error: "שגיאת שרת פנימית" });
 	}
 };
 
@@ -39,20 +39,20 @@ export const deleteNotificationById = async (req, res) => {
 
         // 1. בדיקה אם ההתראה בכלל קיימת
         if (!notification) {
-            return res.status(404).json({ error: "Notification not found" });
+            return res.status(404).json({ error: "ההתראה לא נמצאה" });
         }   
 
         // 2. תיקון: הוספת ה-if החסר והשארת הבדיקה בתוך ה-try
         if (notification.to.toString() !== userId.toString()) {
-            return res.status(403).json({ error: "Unauthorized to delete this notification" });
+            return res.status(403).json({ error: "אין לך הרשאה למחוק את ההתראה הזו" });
         }
 
         // 3. מחיקת ההתראה והחזרת תשובה
         await Notification.findByIdAndDelete(notificationId);
-        res.status(200).json({ message: "Notification deleted successfully" });
+        res.status(200).json({ message: "ההתראה נמחקה בהצלחה" });
 
     } catch (error) {
         console.log("Error in deleteNotificationById function", error.message);
-        res.status(500).json({ error: "Internal Server Error" });
+        res.status(500).json({ error: "שגיאת שרת פנימית" });
     }
 };
